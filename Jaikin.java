@@ -43,7 +43,7 @@ public class Jaikin extends JPanel implements MouseListener, KeyListener {
             @Override
             protected Void doInBackground() throws Exception {
                 List<Point> initials = new ArrayList<>(controlPoints);
-                System.out.println(controlPoints);
+                //System.out.println(controlPoints);
                 List<Point> cur = new ArrayList<>(controlPoints);
                 drawCurve = true;
                 while (true){
@@ -72,7 +72,6 @@ public class Jaikin extends JPanel implements MouseListener, KeyListener {
         }
 
         if (drawCurve && controlPoints.size() >= 2) {
-              
             g.setColor(Color.RED);
             for (int i = 0; i < smoothPoints.size() - 1; i++) {
                 Point p1 = smoothPoints.get(i);
