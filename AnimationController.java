@@ -30,6 +30,7 @@ public class AnimationController {
             timer.scheduleAtFixedRate(new TimerTask() {
                 @Override
                 public void run() {
+                    System.out.println(currentStep);
                     if (currentStep < totalSteps) {
                         ChaikinAlgorithm.chaikin(pointManager);
                         currentStep++;
@@ -37,12 +38,12 @@ public class AnimationController {
                             window.repaint();
                         }
                     } else {
+                        currentStep = 0;
                         pointManager.reset();
                         window.repaint();
-                        currentStep = 0;
                     }
                 }
-            }, 0, 1500);
+            }, 1000, 1000);
         }
     }
 

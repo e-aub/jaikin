@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.awt.event.KeyEvent;
 import java.awt.Graphics;
 import java.awt.Point;
+import java.awt.image.BufferedImage;
 
 public class Window extends Frame implements KeyListener {
     private PointManager pointManager;
     private AnimationController animationController;
+    private BufferedImage buffer;
 
     public Window() {
         setTitle("Jaikin");
@@ -35,7 +37,7 @@ public class Window extends Frame implements KeyListener {
 
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON1) {
+                if (e.getButton() == MouseEvent.BUTTON1 && !animationController.isAnimating()) {
                     Point newPoint = new Point(e.getX(), e.getY());
                     pointManager.addPoint(newPoint);
                     repaint();
@@ -54,7 +56,7 @@ public class Window extends Frame implements KeyListener {
         if (code == KeyEvent.VK_ENTER  && !animationController.isAnimating()) {
             if (pointManager.getPoints().size() > 1) {
                 animationController.startAnimation();
-                System.out.println("Animation " + (animationController.isAnimating() ? "started" : "stopped"));
+                System.out.println("Animation started");
                 repaint();
             } else {
                 System.out.println("No points to animate. Please add points first.");
@@ -77,14 +79,29 @@ public class Window extends Frame implements KeyListener {
     }
 
     @Override
-    public void paint(Graphics g) {
-        super.paint(g);
-        g.setColor(Color.WHITE);
-        for (Point point : pointManager.getPoints()) {
-            g.drawOval(point.x - 5, point.y - 5, 10, 10);
+    public void update(Graphics g) {
+        if (buffer == null || buffer.getWidth() != getWidth() || buffer.getHeight() != getHeight()) {
+            buffer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB);
         }
+        
+        Graphics bufferGraphics = buffer.getGraphics();
+        paint(bufferGraphics);
+        bufferGraphics.dispose();
+        
+        g.drawImage(buffer, 0, 0, this);
+    }
 
+    @Override
+    public void paint(Graphics g) {
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, getWidth(), getHeight());
+        
+        g.setColor(Color.WHITE);
+        
         if (this.animationController.isAnimating()) {
+            for (Point point : pointManager.getOriginalPoints()) {
+                g.drawOval(point.x - 5, point.y - 5, 10, 10);
+            }
             ArrayList<Point> points = pointManager.getPoints();
             if (points.size() > 1) {
                 for (int i = 1; i < points.size(); i++) {
@@ -92,6 +109,10 @@ public class Window extends Frame implements KeyListener {
                     Point current = points.get(i);
                     g.drawLine(prev.x, prev.y, current.x, current.y);
                 }
+            }
+        } else {
+            for (Point point : pointManager.getPoints()) {
+                g.drawOval(point.x - 5, point.y - 5, 10, 10);
             }
         }
     }
